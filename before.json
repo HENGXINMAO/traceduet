@@ -1,0 +1,186 @@
+{
+  "info": {
+    "trace_id": "tr-00000000000000000000000000000064",
+    "trace_location": {
+      "type": "MLFLOW_EXPERIMENT",
+      "mlflow_experiment": {
+        "experiment_id": "0"
+      }
+    },
+    "request_time": "2024-03-09T16:00:00Z",
+    "state": "OK",
+    "execution_duration_ms": 1100
+  },
+  "data": {
+    "spans": [
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAE=",
+        "parent_span_id": null,
+        "name": "research",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000000000000,
+        "end_time_unix_nano": 1710000001100000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"AGENT\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAI=",
+        "parent_span_id": "AAAAAAAAAAE=",
+        "name": "plan",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000040000000,
+        "end_time_unix_nano": 1710000000210000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"CHAT_MODEL\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAM=",
+        "parent_span_id": "AAAAAAAAAAE=",
+        "name": "gather",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000220000000,
+        "end_time_unix_nano": 1710000000600000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"CHAIN\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAQ=",
+        "parent_span_id": "AAAAAAAAAAM=",
+        "name": "catalog",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000230000000,
+        "end_time_unix_nano": 1710000000490000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"TOOL\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAU=",
+        "parent_span_id": "AAAAAAAAAAQ=",
+        "name": "lookup",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000260000000,
+        "end_time_unix_nano": 1710000000435000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"RETRIEVER\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAY=",
+        "parent_span_id": "AAAAAAAAAAM=",
+        "name": "reviews",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000245000000,
+        "end_time_unix_nano": 1710000000575000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"TOOL\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAc=",
+        "parent_span_id": "AAAAAAAAAAY=",
+        "name": "lookup",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000260000000,
+        "end_time_unix_nano": 1710000000500000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"RETRIEVER\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      },
+      {
+        "trace_id": "AAAAAAAAAAAAAAAAAAAAZA==",
+        "span_id": "AAAAAAAAAAg=",
+        "parent_span_id": "AAAAAAAAAAE=",
+        "name": "compose",
+        "kind": "SPAN_KIND_INTERNAL",
+        "start_time_unix_nano": 1710000000630000000,
+        "end_time_unix_nano": 1710000001070000000,
+        "events": [],
+        "status": {
+          "code": "STATUS_CODE_OK",
+          "message": ""
+        },
+        "attributes": {
+          "mlflow.spanType": "\"CHAT_MODEL\"",
+          "mlflow.traceRequestId": "\"tr-00000000000000000000000000000064\"",
+          "mlflow.spanInputs": "{\"sample\": \"INPUT_SENTINEL\"}",
+          "mlflow.spanOutputs": "\"OUTPUT_SENTINEL\""
+        },
+        "links": []
+      }
+    ]
+  }
+}

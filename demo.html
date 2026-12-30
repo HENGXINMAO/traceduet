@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>TraceDuet | Agent latency comparison</title>
+    <style>
+      :root {
+  --bg: #f5f5f1;
+  --ink: #192131;
+  --muted: #626c7c;
+  --grid: #e0e4e7;
+  --blue: #356aca;
+  --red: #d65b33;
+  --up: #ad431c;
+  --down: #008062;
+  --mono: Consolas, "Courier New", monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.45 "Segoe UI",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(94%, 1360px);
+  margin: auto;
+}
+header {
+  color: white;
+  background: #192336;
+}
+.head,
+.brand,
+.toolbar,
+.summary,
+.legend,
+footer,
+.total,
+.state,
+.split {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.head {
+  min-height: 68px;
+}
+.brand {
+  letter-spacing: -1px;
+  font-size: 24px;
+  gap: 9px;
+  font-weight: 650;
+}
+.tag {
+  font-size: 14px;
+  margin-left: 9px;
+  padding-left: 22px;
+  border-left: 1px solid #526179;
+  color: #c9d5df;
+}
+.push {
+  flex: 1;
+}
+#mode,
+.eyebrow,
+.titles,
+.state,
+footer,
+#count,
+.total strong,
+.mark,
+.right,
+.status {
+  font: 13px/1.4 var(--mono);
+}
+#mode,
+.eyebrow,
+.titles,
+.state {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  font-weight: 600;
+}
+#mode {
+  color: #c9d5df;
+}
+.summary {
+  justify-content: space-between;
+  padding: 34px 3px;
+  gap: 32px;
+}
+.summary > div:first-child {
+  flex: 1;
+}
+.eyebrow,
+.titles,
+#count,
+footer {
+  color: var(--muted);
+}
+h1,
+h2,
+p,
+h3 {
+  margin: 0;
+}
+h1 {
+  letter-spacing: -0.058em;
+  line-height: 1.15;
+  font-weight: 650;
+  font-size: clamp(44px, 5vw, 68px);
+}
+#verdict {
+  font-size: 17px;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.account {
+  width: min(46%, 520px);
+  border-top: 2px solid var(--ink);
+}
+.total {
+  border-bottom: 1px solid #d1d7d8;
+  padding: 9px 2px;
+  justify-content: space-between;
+}
+.total strong {
+  font-size: 15px;
+  font-weight: bold;
+}
+.total span {
+  font-weight: 500;
+}
+#warning {
+  background: #fff1dc;
+  border-left: 3px solid #d65b33;
+  padding: 10px 14px;
+  margin-bottom: 15px;
+}
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 26%);
+  gap: 16px;
+  align-items: start;
+}
+aside,
+.table {
+  background: white;
+  border: 1px solid #d6dce0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.toolbar {
+  padding: 16px 20px 8px;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+}
+input,
+select {
+  padding: 8px 10px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #d3d8dd;
+  border-radius: 6px;
+  font:
+    14px "Segoe UI",
+    sans-serif;
+}
+input {
+  max-width: 155px;
+  min-width: 0;
+}
+select {
+  max-width: 162px;
+}
+.legend {
+  padding: 4px 20px 13px;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: #455166;
+  font-size: 13px;
+}
+.blue::before,
+.red::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--blue);
+  margin-right: 7px;
+}
+.red::before {
+  background: var(--red);
+}
+.scroller {
+  overflow: auto;
+}
+#sheet {
+  min-width: 615px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 26% minmax(180px, 1fr) 14% 14%;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  padding: 0 17px;
+  gap: 0;
+}
+.titles {
+  background: #f5f7f9;
+  border-block: 1px solid var(--grid);
+  height: 36px;
+}
+.titles > span:nth-last-child(-n + 2),
+.right {
+  text-align: right;
+}
+#scale {
+  container-type: inline-size;
+  position: relative;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+#scale span {
+  white-space: nowrap;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+#scale span:first-child {
+  transform: translate(0, -50%);
+}
+#scale span:last-child {
+  transform: translate(-100%, -50%);
+}
+button.row {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #edf0f2;
+  cursor: pointer;
+  height: 53px;
+}
+button.row:last-child {
+  border-bottom: 0;
+}
+button.row:hover {
+  background: #f4f7fb;
+}
+button.row[aria-pressed="true"] {
+  background: #ecf1fc;
+  box-shadow: inset 4px 0 var(--blue);
+}
+button.row:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+@container (max-width: 400px) {
+  #scale span:nth-child(2),
+  #scale span:nth-child(4) {
+    display: none;
+  }
+}
+.parent {
+  display: block;
+  cursor: pointer;
+  font: 14px var(--mono);
+  color: var(--blue);
+  border: none;
+  background: none;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 0;
+  margin: -10px 0 10px;
+}
+.parent:hover {
+  text-decoration: underline;
+}
+.label {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-right: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.branch {
+  color: #8c99aa;
+  padding-right: 6px;
+  font: 14px var(--mono);
+}
+.mark {
+  color: var(--up);
+  padding-left: 5px;
+}
+.lanes {
+  height: 100%;
+  position: relative;
+  border-right: 1px solid var(--grid);
+  background: linear-gradient(to right, #dfe5ec 1px, transparent 1px) 0 0/25%
+    auto;
+}
+.bar {
+  height: 9px;
+  position: absolute;
+  background: var(--blue);
+  top: 15px;
+  border-radius: 2px;
+  min-width: 1px;
+}
+.bar.after {
+  top: 28px;
+  background: var(--red);
+}
+.bar.failed {
+  outline: 1px solid #821600;
+  background: repeating-linear-gradient(
+    120deg,
+    #94372a,
+    #94372a 4px,
+    #f38970 4px,
+    #f38970 8px
+  );
+}
+.right {
+  font-size: 14px;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.right:last-child {
+  font-weight: 700;
+}
+#empty {
+  padding: 22px;
+  color: var(--muted);
+}
+aside {
+  padding: 22px 19px;
+}
+h3 {
+  font-size: 25px;
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  margin: 6px 0 8px;
+  overflow-wrap: anywhere;
+}
+.state {
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+  margin-bottom: 21px;
+}
+.status {
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  border-bottom: 1px solid var(--grid);
+  padding: 10px 0;
+  font-size: 13px;
+  gap: 4px;
+}
+.split span:not(:first-child) {
+  text-align: right;
+  font: 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+.split:first-of-type {
+  color: var(--muted);
+}
+.explain {
+  margin-top: 22px;
+  background: #f4f6f9;
+  border-radius: 7px;
+  padding: 14px;
+  font-size: 14px;
+  color: #414f63;
+}
+.explain strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 16px;
+}
+details {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+details p {
+  max-width: 100ch;
+  margin-top: 10px;
+}
+footer {
+  margin: 20px 0;
+  border-top: 1px solid #d2d7db;
+  padding: 12px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+@media (max-width: 1080px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    padding: 18px;
+  }
+  #detail {
+    max-width: 720px;
+  }
+}
+@media (max-width: 700px) {
+  .tag {
+    display: none;
+  }
+  .summary {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 20px;
+    padding: 22px 0;
+  }
+  .account {
+    width: 100%;
+  }
+  #mode {
+    font-size: 10px;
+  }
+  .head {
+    min-height: 56px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .toolbar {
+    padding: 12px;
+  }
+  .legend {
+    padding: 7px 12px;
+    gap: 10px;
+  }
+  .toolbar .push {
+    flex-basis: 100%;
+    height: 0;
+  }
+  input,
+  select {
+    min-width: 0;
+    flex: 1;
+  }
+  #verdict {
+    font-size: 15px;
+  }
+  .scroller {
+    max-height: 58vh;
+  }
+  .eyebrow {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <strong class="brand"
+          ><svg width="42" height="38" viewBox="0 0 42 38" aria-hidden="true">
+            <g fill="none" stroke-width="4" stroke-linejoin="round">
+              <path stroke="#90bafa" d="M1 12h9l7 14 9-21 6 11h9" />
+              <path stroke="#ff9567" d="M1 24h8l6-15 10 22 7-9h9" />
+            </g></svg
+          >TraceDuet</strong
+        >
+        <span class="tag">MLflow / Trace comparison</span>
+        <span class="push"></span><span id="mode"></span>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="summary">
+        <div>
+          <div class="eyebrow">Elapsed time change</div>
+          <h1 id="delta"></h1>
+          <p id="verdict"></p>
+        </div>
+        <div class="account" id="account"></div>
+      </section>
+      <p id="warning" hidden></p>
+      <div class="board">
+        <section class="table">
+          <div class="toolbar">
+            <h2>Waterfall</h2>
+            <span id="count" role="status"></span><span class="push"></span>
+            <input
+              id="query"
+              type="search"
+              aria-label="Search names and span types"
+              placeholder="Search spans"
+            />
+            <select id="filter" aria-label="Filter rows">
+              <option value="all">All spans</option>
+              <option value="impact">Contributors</option>
+              <option value="errors">New errors</option>
+              <option value="edits">Added or removed</option>
+            </select>
+          </div>
+          <div class="legend">
+            <span class="blue" id="baseline"></span
+            ><span class="red" id="candidate"></span>
+          </div>
+          <div class="scroller">
+            <div id="sheet">
+              <div class="row titles">
+                <span>Span</span><span id="scale"></span><span>Wall Δ</span
+                ><span>Impact</span>
+              </div>
+              <div id="rows"></div>
+            </div>
+          </div>
+          <p id="empty" hidden>No matching spans. Try another filter.</p>
+        </section>
+        <aside aria-label="Selected span">
+          <div class="eyebrow">Selected span</div>
+          <div id="detail" aria-live="polite"></div>
+        </aside>
+      </div>
+      <details>
+        <summary>How the numbers balance</summary>
+        <p>
+          Each span's own time is its duration minus the union of its direct
+          children inside it. Overlap is the sum of those clipped durations
+          minus their union. Outside counts child time beyond the parent.
+          Summing own time minus overlap minus outside over all spans gives the
+          root duration.
+        </p>
+        <p>
+          Impact adds up to the total change. Wall deltas include nested calls
+          and should not be summed. Rows pair by type, exact name and
+          start-order occurrence under a paired parent. Each run starts at its
+          own root. The shared scale shows relative timing in milliseconds.
+        </p>
+      </details>
+      <footer>
+        <span>TraceDuet · Offline report</span><span id="privacy"></span>
+      </footer>
+    </main>
+    <script type="application/json" id="payload">
+      {"schema":"traceduet/1","unit":"ns","names":true,"totals":{"before":{"own":1345000000,"overlap":245000000,"outside":0,"wall":1100000000},"after":{"own":1345000000,"overlap":0,"outside":0,"wall":1345000000}},"delta":245000000,"parts":{"own":0,"overlap":245000000,"outside":0},"new_errors":0,"rows":[{"label":"research","kind":"AGENT","ordinal":1,"depth":0,"parent":null,"before":{"start":0,"wall":1100000000,"own":110000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":0,"wall":1345000000,"own":110000000,"overlap":0,"outside":0,"status":"OK"},"delta":245000000,"new_error":false,"change":"paired","contribution":0},{"label":"plan","kind":"CHAT_MODEL","ordinal":1,"depth":1,"parent":0,"before":{"start":40000000,"wall":170000000,"own":170000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":40000000,"wall":170000000,"own":170000000,"overlap":0,"outside":0,"status":"OK"},"delta":0,"new_error":false,"change":"paired","contribution":0},{"label":"gather","kind":"CHAIN","ordinal":1,"depth":1,"parent":0,"before":{"start":220000000,"wall":380000000,"own":35000000,"overlap":245000000,"outside":0,"status":"OK"},"after":{"start":220000000,"wall":625000000,"own":35000000,"overlap":0,"outside":0,"status":"OK"},"delta":245000000,"new_error":false,"change":"paired","contribution":245000000},{"label":"catalog","kind":"TOOL","ordinal":1,"depth":2,"parent":2,"before":{"start":230000000,"wall":260000000,"own":85000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":230000000,"wall":260000000,"own":85000000,"overlap":0,"outside":0,"status":"OK"},"delta":0,"new_error":false,"change":"paired","contribution":0},{"label":"lookup","kind":"RETRIEVER","ordinal":1,"depth":3,"parent":3,"before":{"start":260000000,"wall":175000000,"own":175000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":260000000,"wall":175000000,"own":175000000,"overlap":0,"outside":0,"status":"OK"},"delta":0,"new_error":false,"change":"paired","contribution":0},{"label":"reviews","kind":"TOOL","ordinal":1,"depth":2,"parent":2,"before":{"start":245000000,"wall":330000000,"own":90000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":490000000,"wall":330000000,"own":90000000,"overlap":0,"outside":0,"status":"OK"},"delta":0,"new_error":false,"change":"paired","contribution":0},{"label":"lookup","kind":"RETRIEVER","ordinal":1,"depth":3,"parent":5,"before":{"start":260000000,"wall":240000000,"own":240000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":505000000,"wall":240000000,"own":240000000,"overlap":0,"outside":0,"status":"OK"},"delta":0,"new_error":false,"change":"paired","contribution":0},{"label":"compose","kind":"CHAT_MODEL","ordinal":1,"depth":1,"parent":0,"before":{"start":630000000,"wall":440000000,"own":440000000,"overlap":0,"outside":0,"status":"OK"},"after":{"start":875000000,"wall":440000000,"own":440000000,"overlap":0,"outside":0,"status":"OK"},"delta":0,"new_error":false,"change":"paired","contribution":0}],"failed_gates":[]}
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id);
+const report = JSON.parse(el("payload").textContent);
+const { rows, parts, totals, delta } = report;
+const sides = ["before", "after"];
+const text = (tag, value = "", cls = "") => {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  node.className = cls;
+  return node;
+};
+const fmt = (ns, signed = false) => {
+  const ms = ns / 1e6;
+  const value =
+    ms !== 0 && Math.abs(ms) < 0.001
+      ? Math.abs(ns) + " ns"
+      : Number(Math.abs(ms).toFixed(3)).toLocaleString("en-US") + " ms";
+  return (ms < 0 ? "−" : ms > 0 && signed ? "+" : "") + value;
+};
+const tone = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
+const titles = {
+  own: "Change in own time",
+  overlap: "Effect of overlap",
+  outside: "Outside-parent adjustment",
+};
+const d = el("delta");
+d.textContent = fmt(delta, true);
+d.className = tone(delta);
+el("mode").textContent = report.failed_gates?.length
+  ? "Gate failed"
+  : sides.map((s) => rows.filter((r) => r[s]).length).join(" → ") + " spans";
+el("privacy").textContent = report.names
+  ? "Span names included"
+  : "Span names masked";
+function explain(values) {
+  const { own, overlap, outside } = values;
+  const changes = [own, overlap, outside].filter((n) => n !== 0).length;
+  if (!changes) return "No change in the three timing components.";
+  if (changes > 1)
+    return "Several timing components changed. Select a span to inspect its share.";
+  if (overlap)
+    return overlap > 0
+      ? "Lost overlap between sibling calls accounts for the increase."
+      : "More overlap between sibling calls accounts for the reduction.";
+  if (outside)
+    return "The difference comes from child time outside parent intervals.";
+  return own > 0
+    ? "More time was spent outside recorded child calls."
+    : "Less time was spent outside recorded child calls.";
+}
+el("verdict").textContent = explain(parts);
+for (const [k, label] of Object.entries(titles)) {
+  const line = text("div", "", "total");
+  line.append(
+    text("span", label),
+    text("strong", fmt(parts[k], true), tone(parts[k])),
+  );
+  el("account").append(line);
+}
+el("baseline").textContent = "Before  " + fmt(totals.before.wall);
+el("candidate").textContent = "After  " + fmt(totals.after.wall);
+const warnings = [];
+if (totals.before.outside || totals.after.outside)
+  warnings.push(
+    "Some children extend outside their parent. Check clock alignment and async work.",
+  );
+if (report.new_errors)
+  warnings.push("New error spans: " + report.new_errors + ".");
+if (report.failed_gates?.length)
+  warnings.push("Failed checks: " + report.failed_gates.join(", ") + ".");
+if (warnings.length) {
+  el("warning").hidden = false;
+  el("warning").textContent = warnings.join(" ");
+}
+let lo = 0,
+  hi = 1;
+for (const r of rows)
+  for (const key of sides)
+    if (r[key]) {
+      const s = r[key];
+      lo = Math.min(lo, s.start);
+      hi = Math.max(hi, s.start + s.wall);
+    }
+const pct = (ns) => (100 * ns) / (hi - lo) + "%";
+for (let i = 0; i <= 4; i++) {
+  const tick = text("span", fmt(Math.round(lo + (i * (hi - lo)) / 4)));
+  tick.style.left = i * 25 + "%";
+  el("scale").append(tick);
+}
+let selected = rows.reduce(
+  (best, r, i) =>
+    Math.abs(r.contribution) > Math.abs(rows[best].contribution) ? i : best,
+  0,
+);
+function show(index) {
+  selected = index;
+  const detail = el("detail");
+  detail.replaceChildren();
+  for (const b of el("rows").children)
+    b.setAttribute("aria-pressed", String(Number(b.dataset.index) === index));
+  if (index < 0) {
+    detail.append(text("p", "No selection."));
+    return;
+  }
+  const r = rows[index],
+    state = text("div", "", "state");
+  state.append(
+    text("span", r.kind, "status"),
+    text("span", r.change + " · #" + r.ordinal),
+  );
+  detail.append(text("h3", r.label), state);
+  if (r.parent !== null) {
+    const parent = text("button", "↑ " + rows[r.parent].label, "parent");
+    parent.onclick = () => {
+      el("filter").value = "all";
+      el("query").value = "";
+      selected = r.parent;
+      draw();
+      const button = el("rows").children[selected];
+      button.focus();
+      button.scrollIntoView({ block: "nearest" });
+    };
+    detail.append(parent);
+  }
+  function line(name, a, b) {
+    const div = text("div", "", "split");
+    div.append(text("span", name), text("span", a), text("span", b));
+    detail.append(div);
+  }
+  line("Timing", "Before", "After");
+  for (const [k, label] of Object.entries({
+    start: "Start",
+    wall: "Wall",
+    own: "Own",
+    overlap: "Overlap",
+    outside: "Outside",
+    status: "Status",
+  })) {
+    line(
+      label,
+      ...sides.map((s) =>
+        !r[s] ? "—" : k === "status" ? r[s][k] : fmt(r[s][k]),
+      ),
+    );
+  }
+  const panel = text("div", "", "explain");
+  panel.append(
+    text(
+      "strong",
+      "Impact  " + fmt(r.contribution, true),
+      tone(r.contribution),
+    ),
+  );
+  const diff = (k) => (r.after?.[k] ?? 0) - (r.before?.[k] ?? 0);
+  const effects = [
+    ["Own time", diff("own")],
+    ["Overlap effect", -diff("overlap")],
+    ["Outside adjustment", -diff("outside")],
+  ];
+  const labels = effects
+    .filter(([, v]) => v !== 0)
+    .map(([k, v]) => k + " " + fmt(v, true));
+  panel.append(
+    text(
+      "p",
+      labels.length
+        ? labels.join(" · ")
+        : r.delta
+          ? "The wall time changed in child calls. This row adds no separate impact."
+          : "No change in this span’s timing components.",
+    ),
+  );
+  detail.append(panel);
+}
+function draw() {
+  const query = el("query").value.toLowerCase().trim(),
+    mode = el("filter").value;
+  const container = el("rows");
+  container.replaceChildren();
+  const visible = [];
+  rows.forEach((r, i) => {
+    if (!(r.label + " " + r.kind).toLowerCase().includes(query)) return;
+    if (
+      (mode === "impact" && !r.contribution) ||
+      (mode === "errors" && !r.new_error) ||
+      (mode === "edits" && r.change === "paired")
+    )
+      return;
+    visible.push(i);
+    const item = text("button", "", "row");
+    item.dataset.index = i;
+    const name = text("span", "", "label");
+    name.style.paddingLeft = Math.min(5, r.depth) * 13 + "px";
+    if (r.depth) name.append(text("span", "└", "branch"));
+    name.append(document.createTextNode(r.label));
+    if (r.ordinal > 1) name.append(text("span", "×" + r.ordinal, "mark"));
+    if (r.change !== "paired" || r.new_error)
+      name.append(
+        text(
+          "span",
+          r.new_error ? "!" : r.change === "added" ? "+" : "−",
+          "mark",
+        ),
+      );
+    const lanes = text("span", "", "lanes");
+    lanes.setAttribute("aria-hidden", "true");
+    for (const side of sides)
+      if (r[side]) {
+        const s = r[side],
+          bar = text(
+            "span",
+            "",
+            "bar " + side + (s.status === "ERROR" ? " failed" : ""),
+          );
+        bar.style.left = pct(s.start - lo);
+        bar.style.width = pct(s.wall);
+        bar.title = side + " · " + fmt(s.wall);
+        lanes.append(bar);
+      }
+    item.append(
+      name,
+      lanes,
+      text("span", fmt(r.delta, true), "right " + tone(r.delta)),
+      text("span", fmt(r.contribution, true), "right " + tone(r.contribution)),
+    );
+    item.title = r.kind + " · " + r.label + " · " + r.change;
+    item.onclick = () => show(i);
+    container.append(item);
+  });
+  el("count").textContent = visible.length + " / " + rows.length;
+  el("empty").hidden = visible.length > 0;
+  show(visible.includes(selected) ? selected : (visible[0] ?? -1));
+}
+el("query").oninput = draw;
+el("filter").onchange = draw;
+draw();
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>TraceDuet | Agent latency comparison</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <strong class="brand"
+          ><svg width="42" height="38" viewBox="0 0 42 38" aria-hidden="true">
+            <g fill="none" stroke-width="4" stroke-linejoin="round">
+              <path stroke="#90bafa" d="M1 12h9l7 14 9-21 6 11h9" />
+              <path stroke="#ff9567" d="M1 24h8l6-15 10 22 7-9h9" />
+            </g></svg
+          >TraceDuet</strong
+        >
+        <span class="tag">MLflow / Trace comparison</span>
+        <span class="push"></span><span id="mode"></span>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="summary">
+        <div>
+          <div class="eyebrow">Elapsed time change</div>
+          <h1 id="delta"></h1>
+          <p id="verdict"></p>
+        </div>
+        <div class="account" id="account"></div>
+      </section>
+      <p id="warning" hidden></p>
+      <div class="board">
+        <section class="table">
+          <div class="toolbar">
+            <h2>Waterfall</h2>
+            <span id="count" role="status"></span><span class="push"></span>
+            <input
+              id="query"
+              type="search"
+              aria-label="Search names and span types"
+              placeholder="Search spans"
+            />
+            <select id="filter" aria-label="Filter rows">
+              <option value="all">All spans</option>
+              <option value="impact">Contributors</option>
+              <option value="errors">New errors</option>
+              <option value="edits">Added or removed</option>
+            </select>
+          </div>
+          <div class="legend">
+            <span class="blue" id="baseline"></span
+            ><span class="red" id="candidate"></span>
+          </div>
+          <div class="scroller">
+            <div id="sheet">
+              <div class="row titles">
+                <span>Span</span><span id="scale"></span><span>Wall Δ</span
+                ><span>Impact</span>
+              </div>
+              <div id="rows"></div>
+            </div>
+          </div>
+          <p id="empty" hidden>No matching spans. Try another filter.</p>
+        </section>
+        <aside aria-label="Selected span">
+          <div class="eyebrow">Selected span</div>
+          <div id="detail" aria-live="polite"></div>
+        </aside>
+      </div>
+      <details>
+        <summary>How the numbers balance</summary>
+        <p>
+          Each span's own time is its duration minus the union of its direct
+          children inside it. Overlap is the sum of those clipped durations
+          minus their union. Outside counts child time beyond the parent.
+          Summing own time minus overlap minus outside over all spans gives the
+          root duration.
+        </p>
+        <p>
+          Impact adds up to the total change. Wall deltas include nested calls
+          and should not be summed. Rows pair by type, exact name and
+          start-order occurrence under a paired parent. Each run starts at its
+          own root. The shared scale shows relative timing in milliseconds.
+        </p>
+      </details>
+      <footer>
+        <span>TraceDuet · Offline report</span><span id="privacy"></span>
+      </footer>
+    </main>
+    <script type="application/json" id="payload">
+      /*REPORT*/
+    </script>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>
